@@ -39,6 +39,12 @@ def build(partners_by_name: dict, slugs: dict) -> tuple[dict, dict]:
     raw = json.loads((ROOT / "data" / "banners.json").read_text())
     by_partner: dict[str, list] = {}
     for b in raw:
+        # DHgate requested flashdeals removal on 2026-12-02. Exclude on reimport too.
+        if str(b.get("campaign")) == "12108" and str(b.get("id")) in {
+            "2226194", "2226195", "2226197", "2226198",
+            "2226200", "2226201", "2226203", "2226208",
+        }:
+            continue
         p = partners_by_name.get(b["partner"])
         if not p or not is_box(b["w"], b["h"]):
             continue
