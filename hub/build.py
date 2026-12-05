@@ -344,6 +344,7 @@ def build_hub(key: str) -> str:
   <p class="blurb">{h['blurb']}</p>
   <a class="btn" href="{h['primary_cta'][1]}">{h['primary_cta'][0]}</a>
   <a class="btn ghost" href="/promo-codes/">Promo Codes</a>
+  <section class="hero-offer" aria-label="Temu affiliate referral"><h2>Shop Temu with Pixie</h2><p>Explore home finds, crafts, gadgets and everyday essentials.</p><p>Referral code: <code>rfc997997</code></p><p class="hnote">Eligibility and rewards depend on Temu's current terms. Pixie's Pantry may earn a commission or referral reward.</p><a class="btn" href="https://temu.to/k/p4z89ftune7" rel="sponsored nofollow noopener" target="_blank">Shop Temu</a></section>
   <a class="btn ghost" href="/">Other Hubs</a>
   {ppsearch.search_html(key)}
 </div></header>
