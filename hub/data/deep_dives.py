@@ -47,4 +47,15 @@ wrong category of device with my code on it.</p>
 <p>Budget for the torch if you do not own one. A single-flame butane torch is the usual starting
 point; an induction heater is the upgrade that removes the flame entirely.</p>"""),
     ],
+    "Bluehost": [
+        ("Bluehost Campaign Affiliate Links",
+         """<p>These additional Bluehost tracking links are assigned to specific promotional formats. They are affiliate links, not links to published videos or verified coupon codes.</p>
+<ul class="sales">
+<li><a href="https://bluehost.sjv.io/2RArJ0" rel="sponsored nofollow noopener" target="_blank">Reel</a></li>
+<li><a href="https://bluehost.sjv.io/9VXWr4" rel="sponsored nofollow noopener" target="_blank">TikTok Video</a></li>
+<li><a href="https://bluehost.sjv.io/rE7nBj" rel="sponsored nofollow noopener" target="_blank">YouTube Short</a></li>
+<li><a href="https://bluehost.sjv.io/jRvWBM" rel="sponsored nofollow noopener" target="_blank">YouTube Dedicated Video</a></li>
+<li><a href="https://bluehost.sjv.io/k4mjA0" rel="sponsored nofollow noopener" target="_blank">Custom Task / Other</a></li>
+</ul>"""),
+    ],
 }
