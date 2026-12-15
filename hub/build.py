@@ -282,7 +282,7 @@ footer a{color:var(--gold-2)}
 @media(max-width:640px){body{font-size:16px}section.band{padding:46px 0 4px}}
 """
 
-CSS = CSS + ppsearch.SEARCH_CSS
+CSS = CSS + ppsearch.SEARCH_CSS + (ROOT / 'theme.css').read_text()
 
 HEAD = """<!DOCTYPE html>
 <html lang="en"><head>
@@ -308,6 +308,7 @@ gtag('config', 'G-FKGKBW3RCY');
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Josefin+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
 <style>{css}</style>
 </head><body>
+<div class="pp-top"><div class="pp-shell"><a class="pp-wordmark" href="/"><span class="pp-star" aria-hidden="true">✦</span> Pixie’s Pantry Shop</a><nav class="pp-links" aria-label="Main navigation"><a href="/awin-deals/">All deals</a><a href="/promo-codes/">Store coupons</a><a href="/awin-deals/categories/gifts/">Gifts</a><a href="/reviewed-by-dusty/">Reviews</a><a class="pp-shop" href="https://pixies-pantry.com/shop/">Shop Pixie’s Pantry</a></nav></div></div>
 <div class="deco-top"></div>
 """
 
@@ -635,7 +636,9 @@ def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
-    (DIST / "index.html").write_text(build_index())
+    (DIST / "index.html").write_text((ROOT / "homepage.html").read_text())
+    shutil.copyfile(ROOT / "site.css", DIST / "site.css")
+    shutil.copyfile(ROOT / "theme.css", DIST / "theme.css")
     for key in ORDER:
         d = DIST / key
         d.mkdir()
