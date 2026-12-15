@@ -645,6 +645,13 @@ def main() -> None:
     (DIST / ".nojekyll").write_text("")
     (DIST / "promo-codes").mkdir()
     (DIST / "promo-codes" / "index.html").write_text(build_promos())
+    # Preserve the verified Awin snapshot and its navigation across rebuilds.
+    if (ROOT / "awin-deals").exists():
+        shutil.copytree(ROOT / "awin-deals", DIST / "awin-deals")
+        _awin_cta = "<div style=\"margin:18px 0;text-align:center\"><a class=\"btn\" href=\"/awin-deals/\">Browse Fresh Awin Deals</a></div>"
+        for _p in (DIST / "index.html", DIST / "promo-codes" / "index.html"):
+            _p.write_text(_p.read_text().replace("</header>", _awin_cta + "</header>", 1))
+
     made = build_merchant_pages()
     (DIST / "promotions.json").write_text(json.dumps(build_promotions_json(), indent=1))
     (DIST / "llms.txt").write_text(build_llms_txt())
@@ -701,7 +708,7 @@ def main() -> None:
 
     urls = ([(DOMAIN + "/", "1.0")]
             + [(f"{DOMAIN}/{k}/", "0.9") for k in ORDER]
-            + [(DOMAIN + "/promo-codes/", "0.9")]
+            + [(DOMAIN + "/promo-codes/", "0.9"), (DOMAIN + "/awin-deals/", "0.9")]
             + [(f"{DOMAIN}/promo-codes/{sl}/", "0.8") for sl, _ in sorted(made)])
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
