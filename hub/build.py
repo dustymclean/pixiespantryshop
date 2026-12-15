@@ -651,9 +651,6 @@ def main() -> None:
     # Preserve the verified Awin snapshot and its navigation across rebuilds.
     if (ROOT / "awin-deals").exists():
         shutil.copytree(ROOT / "awin-deals", DIST / "awin-deals")
-        _awin_cta = "<div style=\"background:#18596d;color:#fff;padding:15px 18px;text-align:center;font:600 16px/1.5 system-ui,sans-serif\"><a href=\"/awin-deals/\" style=\"color:#fff;text-decoration:underline\">Shop online deals &amp; coupon codes</a> &nbsp;·&nbsp; <a href=\"/awin-deals/categories/gifts/\" style=\"color:#fff\">Gifts</a> &nbsp;·&nbsp; <a href=\"/awin-deals/categories/home/\" style=\"color:#fff\">Home</a> &nbsp;·&nbsp; <a href=\"/awin-deals/categories/tech/\" style=\"color:#fff\">Tech</a> &nbsp;·&nbsp; <a href=\"/awin-deals/categories/fashion/\" style=\"color:#fff\">Fashion</a></div>"
-        for _p in (DIST / "index.html", DIST / "promo-codes" / "index.html"):
-            _p.write_text(_p.read_text().replace("<body>", "<body>" + _awin_cta, 1))
 
     made = build_merchant_pages()
     (DIST / "promotions.json").write_text(json.dumps(build_promotions_json(), indent=1))
