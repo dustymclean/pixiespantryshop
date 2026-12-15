@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fresh Affiliate Deals &amp; Coupon Codes | Pixie's Pantry</title>
+<meta name="description" content="Browse current Awin partner offers, shopping discounts and coupon codes from Pixie's Pantry. Filter by country, category and brand.">
+<link rel="canonical" href="https://pixiespantryshop.com/awin-deals/"><link rel="icon" href="/favicon.svg"><meta name="theme-color" content="#08070c">
+<style>
+:root{color-scheme:dark;--bg:#08070c;--panel:#17151c;--ink:#f7efd9;--muted:#c6bba5;--gold:#d4af65;--pink:#e8b4c8;--line:#484037}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,sans-serif;margin:0}a{color:var(--gold)}header,main,footer{max-width:1200px;margin:auto;padding:24px}nav{display:flex;gap:20px;flex-wrap:wrap;font-size:.9rem}header{border-bottom:1px solid var(--line);padding-top:34px;padding-bottom:30px}h1,h2{font-family:Georgia,serif;font-weight:400}h1{font-size:clamp(2rem,5vw,3.7rem);margin:16px 0 0}p{margin:.65rem 0}.sub{font-size:1.1rem;color:var(--muted)}.disclosure{color:var(--muted);font-size:.85rem;max-width:72ch}.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin:0 0 24px}.field{display:grid;gap:5px}.field label{font-size:.82rem;font-weight:600;color:var(--gold)}input,select,button{font:inherit;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--panel);color:var(--ink);min-width:0}button{cursor:pointer}button:disabled{opacity:.4;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--pink);outline-offset:3px}.count{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.deal{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:18px;display:flex;flex-direction:column;gap:8px}.brand{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gold);font-weight:600}.deal h2{font-size:1.2rem;line-height:1.35;margin:0;overflow-wrap:anywhere}.details{color:var(--muted);font-size:.85rem}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto;padding-top:8px}.shop{background:var(--gold);color:#08070c;text-decoration:none;border-radius:6px;padding:10px 15px;font-weight:700}.copy{color:var(--pink);overflow-wrap:anywhere}.paging{display:flex;justify-content:center;align-items:center;gap:16px;margin:24px 0}footer{color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:500px){main,header,footer{padding:18px}.grid{grid-template-columns:1fr}.filters{grid-template-columns:1fr}}
+</style></head><body>
+<header><nav aria-label="Main navigation"><a href="/">Pixie's Pantry</a><a href="/promo-codes/">Original promo code directory</a></nav><h1>Fresh affiliate deals</h1><p class="sub">Discover current offers and coupon codes from our Awin partners.</p><p class="disclosure">Affiliate disclosure: we may earn a commission when you purchase through these links, at no additional cost to you. Availability, eligibility and final prices are determined by the merchant. Offers are not personal product endorsements.</p></header>
+<main><div class="filters">
+<div class="field"><label for="query">Search deals</label><input id="query" type="search" placeholder="Brand, offer, code or product"></div>
+<div class="field"><label for="region">Shopping region</label><select id="region"><option value="United States of America">United States</option><option value="*">All regions</option></select></div>
+<div class="field"><label for="category">Category</label><select id="category"><option value="">All categories</option></select></div>
+<div class="field"><label for="kind">Offer type</label><select id="kind"><option value="">All offers</option><option value="code">Coupon codes</option><option value="sale">Sales and promotions</option></select></div>
+</div><div class="count"><span id="summary" role="status" aria-live="polite">Loading offers…</span><label>Sort <select id="sort"><option value="soon">Ending soon</option><option value="brand">Brand A–Z</option><option value="new">Newest first</option></select></label></div>
+<div id="results" class="grid"></div><div class="paging"><button id="previous" disabled>Previous</button><span id="page"></span><button id="next" disabled>Next</button></div><noscript>JavaScript is required to browse the updated deals. Visit the <a href="/promo-codes/">existing promo code directory</a> instead.</noscript>
+</main><footer><p id="refreshed"></p><p>Check coupon terms, offer dates, region restrictions and current pricing on the merchant's website before buying.</p></footer>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+let all=[],page=0;const perPage=30;
+const ids=['query','region','category','kind','sort'];
+const day=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+function render(){let q=byId('query').value.toLowerCase().trim(),r=byId('region').value,c=byId('category').value,k=byId('kind').value,s=byId('sort').value,t=day();
+let list=all.filter(o=>o.start<=t&&o.end>=t&&(r==='*'||o.regions.includes(r)||o.regions.includes('All Regions'))&&(!c||o.categories.includes(c))&&(!k||(k==='code')===!!o.code)&&(!q||[o.brand,o.title,o.code,...o.categories].join(' ').toLowerCase().includes(q)));
+list.sort((a,b)=>s==='brand'?a.brand.localeCompare(b.brand)||a.end.localeCompare(b.end):s==='new'?b.start.localeCompare(a.start):a.end.localeCompare(b.end)||a.brand.localeCompare(b.brand));
+const max=Math.max(1,Math.ceil(list.length/perPage));page=Math.max(0,Math.min(page,max-1));
+byId('summary').textContent=list.length.toLocaleString()+' current offers';
+byId('page').textContent=(page+1)+' / '+max;byId('previous').disabled=page===0;byId('next').disabled=page>=max-1;
+const frag=document.createDocumentFragment();
+for(const o of list.slice(page*perPage,(page+1)*perPage)){
+ const a=el('article',null,'deal');a.append(el('span',o.brand,'brand'),el('h2',o.title),el('span','Valid through '+o.end+' · '+(r==='*'?o.regions.join(', '):r==='United States of America'?'US':r),'details'));
+ const actions=el('div',null,'actions');
+ if(o.code){const copy=el('button','Code: '+o.code,'copy');copy.type='button';copy.title='Copy coupon code';copy.onclick=async()=>{try{await navigator.clipboard.writeText(o.code);copy.textContent='Copied: '+o.code}catch{copy.textContent='Code: '+o.code}};actions.append(copy)}
+ const link=el('a','Shop offer','shop');link.href=o.url;link.target='_blank';link.rel='sponsored nofollow noopener';actions.append(link);a.append(actions);frag.append(a)
+}
+if(!list.length)frag.append(el('p','No current offers match your filters. Try another search or region.'));
+byId('results').replaceChildren(frag)
+}
+for(const id of ids)byId(id).addEventListener(id==='query'?'input':'change',()=>{page=0;render()});byId('previous').onclick=()=>{page--;render();byId('summary').scrollIntoView({block:'start'})};byId('next').onclick=()=>{page++;render();byId('summary').scrollIntoView({block:'start'})};
+(async()=>{try{const get=async f=>{const r=await fetch(f);if(!r.ok)throw Error('Failed to load');const b=new Uint8Array(await r.arrayBuffer());if(b[0]===31&&b[1]===139){const stream=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(stream).text())}return JSON.parse(new TextDecoder().decode(b))};const m=await get('manifest.json');all=(await Promise.all(Array.from({length:m.chunks},(_,i)=>get('deals-'+String(i+1).padStart(2,'0')+'.json.gz')))).flat();
+ const region=byId('region');for(const x of [...new Set(all.flatMap(o=>o.regions))].sort())if(!['United States of America','All Regions'].includes(x)){const e=el('option',x);e.value=x;region.append(e)}
+ for(const x of [...new Set(all.flatMap(o=>o.categories))].sort()){const e=el('option',x);e.value=x;byId('category').append(e)}
+ byId('refreshed').textContent='Awin snapshot: '+m.updated+'. Expired offers automatically hide according to your local date.';render()
+}catch(e){byId('summary').textContent='Offers could not load. Please try refreshing or visit our original promo-code directory.'}})();
+</script></body></html>
