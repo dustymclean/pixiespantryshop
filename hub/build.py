@@ -648,9 +648,9 @@ def main() -> None:
     # Preserve the verified Awin snapshot and its navigation across rebuilds.
     if (ROOT / "awin-deals").exists():
         shutil.copytree(ROOT / "awin-deals", DIST / "awin-deals")
-        _awin_cta = "<div style=\"margin:18px 0;text-align:center\"><a class=\"btn\" href=\"/awin-deals/\">Browse Fresh Awin Deals</a></div>"
+        _awin_cta = "<div style=\"background:#18596d;color:#fff;padding:15px 18px;text-align:center;font:600 16px/1.5 system-ui,sans-serif\"><a href=\"/awin-deals/\" style=\"color:#fff;text-decoration:underline\">Shop online deals &amp; coupon codes</a> &nbsp;·&nbsp; <a href=\"/awin-deals/categories/gifts/\" style=\"color:#fff\">Gifts</a> &nbsp;·&nbsp; <a href=\"/awin-deals/categories/home/\" style=\"color:#fff\">Home</a> &nbsp;·&nbsp; <a href=\"/awin-deals/categories/tech/\" style=\"color:#fff\">Tech</a> &nbsp;·&nbsp; <a href=\"/awin-deals/categories/fashion/\" style=\"color:#fff\">Fashion</a></div>"
         for _p in (DIST / "index.html", DIST / "promo-codes" / "index.html"):
-            _p.write_text(_p.read_text().replace("</header>", _awin_cta + "</header>", 1))
+            _p.write_text(_p.read_text().replace("<body>", "<body>" + _awin_cta, 1))
 
     made = build_merchant_pages()
     (DIST / "promotions.json").write_text(json.dumps(build_promotions_json(), indent=1))
@@ -709,7 +709,8 @@ def main() -> None:
     urls = ([(DOMAIN + "/", "1.0")]
             + [(f"{DOMAIN}/{k}/", "0.9") for k in ORDER]
             + [(DOMAIN + "/promo-codes/", "0.9"), (DOMAIN + "/awin-deals/", "0.9")]
-            + [(f"{DOMAIN}/promo-codes/{sl}/", "0.8") for sl, _ in sorted(made)])
+            + [(f"{DOMAIN}/promo-codes/{sl}/", "0.8") for sl, _ in sorted(made)]
+            + [(f"{DOMAIN}/awin-deals/categories/{p.parent.name}/", "0.8") for p in sorted((ROOT / "awin-deals" / "categories").glob("*/index.html"))])
     (DIST / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
         + "".join(f"<url><loc>{u}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>\n"
