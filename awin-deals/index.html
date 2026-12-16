@@ -36,7 +36,7 @@ for(const o of list.slice(page*perPage,(page+1)*perPage)){
  const a=el('article',null,'deal');a.append(el('span',o.brand,'brand'),el('h2',o.title),el('span','Valid through '+o.end+' · '+(o.regions.includes('All Regions')?'All regions (confirm merchant shipping)':o.regions.join(', ')),'details'));
  const actions=el('div',null,'actions');
  if(o.code){const copy=el('button','Copy '+o.code,'copy');copy.type='button';copy.title='Copy coupon code';copy.onclick=async()=>{try{await navigator.clipboard.writeText(o.code);copy.textContent='Copied: '+o.code}catch{copy.textContent='Code: '+o.code}};actions.append(copy)}
- const link=el('a','View deal','shop');link.href=o.url;link.target='_blank';link.rel='sponsored nofollow noopener';actions.append(link);a.append(actions);frag.append(a)
+ let tracked=false;try{const u=new URL(o.url);tracked=u.protocol==='https:'&&['www.awin1.com','awin1.com'].includes(u.hostname)&&u.pathname==='/cread.php'&&u.searchParams.get('awinaffid')==='2520915'&&/^\d+$/.test(u.searchParams.get('awinmid')||'')}catch{}if(tracked){const link=el('a','Shop deal ↗','shop');link.href=o.url;link.target='_blank';link.rel='sponsored nofollow noopener';actions.append(link)}else{actions.append(el('span','Shopping link unavailable','shop-missing'))}a.append(actions);frag.append(a)
 }
 if(!list.length)frag.append(el('p','No current offers match your filters. Try another search or region.'));
 byId('results').replaceChildren(frag)

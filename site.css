@@ -406,3 +406,15 @@ aside.spon:has(.spon-b:empty){display:none}
 @media(max-width:560px){.wrap{padding:0 16px}.pp-top .pp-shell{padding:13px 16px}.pp-top .pp-links{font-size:.83rem;gap:10px}.pp-wordmark{font-size:1.2rem}.pp-categories{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-categories a{padding:12px 8px}.sect-head h2{font-size:1.4rem}header.hero,header.hero.home{padding:32px 0 28px}section.band{padding:26px 0 8px}main.merch{padding:24px 16px}.drop-in{padding:15px}.hero-offer{padding:20px}#featured-deals .hero-offer{padding:18px}.band .wrap:has(>table.codes),main.merch{overflow-x:auto}table.codes{min-width:590px}table.codes td,table.codes th{padding:9px}.door{min-height:0;padding:22px}.pp-top .pp-links .pp-shop{padding:7px 10px}}
 
 nav.crumbs a:first-child{font-weight:750}nav.crumbs a:first-child::before{content:"✦ ";color:#a56a24}.pp-deals{--ink:#142c39;--gold:#a56a24;--line:#d1dce0;--blue:#18596d}.pp-deals .pp-top{max-width:none}.pp-deals header{border:0;padding-top:24px}.pp-deals main{padding-top:12px}.pp-deals footer{background:#edf2f2;border-color:#d1dce0}.pp-deals .deal .brand{color:#18596d}.pp-deals .shop{color:white}.pp-deals .browse a:hover{color:#18596d}.pp-deals .intro{background:#e9f2f3}
+
+/* Affiliate shopping actions use the existing teal storefront palette. */
+a.affiliate-shop,.dirgrid a.affiliate-shop,table.codes a.affiliate-shop,table.offers a.affiliate-shop,.ppres a.affiliate-shop{display:inline-block;background:#18596d;color:#fff;border:1px solid #18596d;border-radius:5px;padding:9px 13px;font:700 .9rem/1.3 system-ui,sans-serif;text-decoration:none;white-space:normal}
+a.affiliate-shop:hover,a.affiliate-shop:focus-visible{background:#104657;color:#fff;text-decoration:underline}
+.merchant-shop-primary{margin:16px 0 22px}
+.merchant-shop-primary a.affiliate-shop{font-size:1.05rem;padding:13px 22px}
+.affiliate-directory-item{break-inside:avoid;margin:0 0 10px;padding-bottom:9px;border-bottom:1px solid #dce4e5}
+.affiliate-directory-item a.affiliate-shop{font-size:.8rem;padding:6px 9px}
+.affiliate-unavailable{display:inline-block;color:#656c70;font-size:.83rem}
+.featured-code{display:flex;flex-direction:column;gap:6px;min-width:0}
+.featured-code .affiliate-shop{text-align:center}
+.ppres .result-shop{padding:0 12px 10px;border-bottom:1px solid #dce4e5}
