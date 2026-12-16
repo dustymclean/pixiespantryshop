@@ -208,7 +208,8 @@ gtag('config', 'G-FKGKBW3RCY');
     return '<a class="r" role="option" href="/promo-codes/'+esc(m.s)+'/" data-m="'+esc(m.n)+'">'+
       '<span class="bn">'+esc(m.n)+badge+st+'</span>'+
       '<span class="of">'+bits+'</span>'+
-      '<span class="go">View Codes &amp; Deals &rarr;</span></a>';
+      '<span class="go">View Codes &amp; Deals &rarr;</span></a>'+
+      '<div class="result-shop">'+(m.u?'<a class="affiliate-shop" href="'+esc(m.u)+'" rel="sponsored nofollow noopener" target="_blank">Visit website ↗</a>':'<span class="affiliate-unavailable">Shopping link unavailable</span>')+'</div>';
   }
 
   function zero(q){

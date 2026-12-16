@@ -13,6 +13,7 @@ import json
 import re
 from pathlib import Path
 from data.deep_dives import DEEP_DIVES
+from affiliate_links import merchant_link, offer_link, button
 from pathlib import Path
 
 TODAY = dt.date.today()
@@ -189,8 +190,8 @@ def build_merchant_page(p: dict, offers: list[dict], slug: str, ctx) -> str:
     name = p["name"]
     disp = re.sub(r"\s+(US|USA|UK)$", "", name).strip()
     canon = f"{ctx.DOMAIN}/promo-codes/{slug}/"
-    tracked = p.get("link") or p.get("url") or ctx.SHOP_URL
-    is_tracked = bool(p.get("link"))
+    tracked = merchant_link(p)
+    is_tracked = bool(tracked)
     referral = bool(p.get("referral"))
     shop_label = p.get("cta") or f"Shop {disp} \u2192"
 
@@ -232,6 +233,8 @@ def build_merchant_page(p: dict, offers: list[dict], slug: str, ctx) -> str:
     h.append(f'<p class="verified">Last verified: <b>{NICE_TODAY}</b> &nbsp;&middot;&nbsp; '
              f'Network: {esc(p.get("network") or "direct")}</p>')
 
+    h.append('<div class="merchant-shop-primary">' + button(tracked, f"Visit {disp} website") + '</div>')
+
     # ---- extractable direct-answer block (visible HTML, key/value, near the top)
     def _row(k, v):
         return f'<div class="arow"><span class="ak">{esc(k)}</span><span class="av">{v}</span></div>'
@@ -241,7 +244,7 @@ def build_merchant_page(p: dict, offers: list[dict], slug: str, ctx) -> str:
         ab.append(_row(f"Current {disp} promo code",
                        "No verified coupon code &mdash; this is a referral link, not a coupon."))
         ab.append(_row("Referral link",
-                       f'<a href="{esc(tracked)}" rel="sponsored nofollow noopener" target="_blank">{esc(tracked)}</a>'))
+                       button(tracked, "Visit website")))
     elif hero:
         exp_txt = ("No published expiration found" if hero.get("no_expiry")
                    else (nice(hero["ends"]) if hero.get("ends") else "No published expiration found"))
@@ -279,8 +282,7 @@ def build_merchant_page(p: dict, offers: list[dict], slug: str, ctx) -> str:
 <p class="bigcode">{esc(hero["code"])}</p>
 <p class="bigoff">{esc(hero["title"])}</p>
 <p class="hmeta">Verified {nice(hero["last_confirmed"])} &middot; {esc(exp)}</p>
-<p><a class="cta" href="{esc(hero.get("link") or tracked)}" rel="sponsored nofollow noopener"
- target="_blank">Use code {esc(hero["code"])} &rarr; Shop {esc(disp)}</a></p>
+<p>{button(offer_link(hero, p), f"Use code {hero['code']} – Shop now", "affiliate-shop")}</p>
 <p class="hnote">This code is assigned to my affiliate account, so it credits the partnership whether you
 click my link or just type the code at checkout. Source: {esc(hero["source"])}.</p>
 </section>''')
@@ -309,8 +311,7 @@ click my link or just type the code at checkout. Source: {esc(hero["source"])}.<
             h.append(f'<p><b>There is no {esc(disp)} promo code or percentage discount that I can verify.</b> '
                      f'What I do have is a tracked referral link. {p.get("referral_note","")}</p>')
             h.append(f'<table class="offers"><tbody>'
-                     f'<tr><th>Referral link</th><td><a href="{esc(tracked)}" rel="sponsored nofollow noopener" '
-                     f'target="_blank">{esc(tracked)}</a></td></tr>'
+                     f'<tr><th>Referral link</th><td>{button(tracked)}</td></tr>'
                      f'<tr><th>Promo code</th><td>None currently verified</td></tr>'
                      f'<tr><th>Last verified</th><td>{NICE_TODAY}</td></tr></tbody></table>')
         else:
@@ -323,7 +324,7 @@ click my link or just type the code at checkout. Source: {esc(hero["source"])}.<
     if codes:
         h.append(f'<h2>Current {esc(disp)} coupon codes</h2>')
         h.append('<table class="offers"><thead><tr><th>Code</th><th>Discount</th><th>Restrictions</th>'
-                 '<th>Ends</th><th>Verified</th></tr></thead><tbody>')
+                 '<th>Ends</th><th>Verified</th><th>Shop</th></tr></thead><tbody>')
         for o in codes:
             terms = o.get("terms") or o.get("description") or "\u2014"
             h.append(f'<tr><td><code>{esc(o["code"])}</code>'
@@ -331,10 +332,9 @@ click my link or just type the code at checkout. Source: {esc(hero["source"])}.<
                      + f'</td><td>{esc(o.get("title") or "See merchant")}</td>'
                      f'<td class="terms">{esc(terms[:220])}</td>'
                      f'<td>{nice(o.get("ends")) or "no end date"}</td>'
-                     f'<td>{NICE_TODAY}</td></tr>')
+                     f'<td>{NICE_TODAY}</td><td>{button(offer_link(o, p), "Shop now")}</td></tr>')
         h.append('</tbody></table>')
-        h.append(f'<p><a class="cta small" href="{esc(tracked)}" rel="sponsored nofollow noopener" '
-                 f'target="_blank">Shop {esc(disp)} &rarr;</a></p>')
+        h.append(f'<p>{button(tracked, f"Shop {disp}")}</p>')
 
     # ---- current sales
     if sales:
@@ -343,15 +343,13 @@ click my link or just type the code at checkout. Source: {esc(hero["source"])}.<
         for o in sales[:20]:
             end = f' &middot; ends {nice(o["ends"])}' if o.get("ends") else ""
             body = o.get("description") or o.get("terms") or ""
-            h.append(f'<li><a href="{esc(o.get("link") or tracked)}" rel="sponsored nofollow noopener" '
-                     f'target="_blank">{esc(o.get("title") or "Current offer")}</a>'
+            h.append(f'<li>{esc(o.get("title") or "Current offer")} {button(offer_link(o, p), "Claim deal")}'
                      f'<span class="smeta">{end}</span>'
                      + (f'<br><span class="terms">{esc(body[:200])}</span>' if body else '') + '</li>')
         h.append('</ul>')
 
     if not codes and not sales and not hero:
-        h.append(f'<p><a class="cta small" href="{esc(tracked)}" rel="sponsored nofollow noopener" '
-                 f'target="_blank">{esc(shop_label)}</a></p>')
+        h.append(f'<p>{button(tracked, shop_label)}</p>')
 
     # ---- about
     desc = first_sentences(p.get("desc", ""))

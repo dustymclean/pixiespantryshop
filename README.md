@@ -44,3 +44,16 @@ generated automatically.
 ## `legacy-react/`
 
 The previous Vite/React site, kept for reference only. Nothing builds from it.
+
+### Affiliate link safety
+
+The builder and offer importer now validate publisher-bound Awin and Impact URLs,
+prefer offer-specific links and use the corresponding merchant tracking link only
+when needed. Missing tracking links display a clear unavailable status. Never
+substitute a merchant's plain website URL for an affiliate link.
+
+The deployed catalog may be newer than the main-branch input snapshots. Do not
+overwrite newer published data with an older build. To apply this link upgrade
+to an unmodified existing Pages checkout, use
+`python hub/patch_published_links.py /path/to/pages-checkout` once and review its
+JSON audit output before committing. The tool retains live data and assets.

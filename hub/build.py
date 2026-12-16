@@ -20,6 +20,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 sys.path.insert(0, str(Path(__file__).parent))
+from affiliate_links import merchant_link, offer_link, button
 import merchant_pages  # noqa: E402
 import search as ppsearch  # noqa: E402
 from data.content import HUBS, SHOP_URL  # noqa: E402
@@ -80,19 +81,17 @@ def link_for(partner_name: str | None, override: str | None) -> tuple[str, bool,
     p = PARTNERS.get(partner_name or "")
     if not p:
         raise SystemExit(f"Unknown partner in content.py: {partner_name!r}")
-    link = p.get("link")
+    link = merchant_link(p)
     if not link:
         untracked.append(partner_name or "")
-        link = p.get("url") or SHOP_URL
     promo = p.get("promo")
     for _pc in EXTRA_EXCLUSIVE:
         if _pc.get("registry_name") == partner_name:
             promo = _pc
             break
     # a voucher-specific tracking link beats the generic programme link
-    if promo and promo.get("link"):
-        link = promo["link"]
-    return link, True, promo
+    link = offer_link(promo, p)
+    return link or "", bool(link), promo
 
 
 CSS = """
@@ -373,6 +372,7 @@ def build_hub(key: str) -> str:
             tag = "Affiliate Partner" if aff else ("Pixie&rsquo;s Pantry" if override and "pixies-pantry.com" in url else "Direct Link")
             rel = 'rel="sponsored noopener" target="_blank"' if aff else 'rel="noopener"'
             mp = f'<a class="mp" href="{merchant_url(partner)}">Codes &amp; deals</a>' if partner in SLUGS else ""
+            shop = button(url, f"Visit {name}") if partner else f'<a class="go" href="{url}" {rel}>Visit {name} &rarr;</a>'
             out.append(f"""
     <div class="card">
       <span class="tag">{tag}</span>
@@ -380,7 +380,7 @@ def build_hub(key: str) -> str:
       <p class="what">{what}</p>
       <p class="why"><b>Why I recommend it</b>{why}</p>
       {code_html}
-      <span class="golinks"><a class="go" href="{url}" {rel}>Visit {name} &rarr;</a>{mp}</span>
+      <span class="golinks">{shop}{mp}</span>
     </div>""")
         out.append("</div></div></section>")
     out.append(ppsearch.search_js())
@@ -448,7 +448,7 @@ def build_directory_section() -> str:
             tag = (' <span class="n">&middot; my code</span>' if ex else
                    (f' <span class="n">&middot; {n} code{"s" if n != 1 else ""}</span>' if n else
                     ' <span class="n">&middot; deals</span>'))
-            h.append(f'<a href="{merchant_url(part["name"])}">{part["name"]}{tag}</a>')
+            h.append(f'<div class="affiliate-directory-item"><a href="{merchant_url(part["name"])}">{part["name"]}{tag}</a>{button(merchant_link(part), "Visit website")}</div>')
     h.append('</div></div></section>')
     return "".join(h)
 
@@ -476,10 +476,10 @@ def build_promos() -> str:
         h = [f"""<section class="band" id="{anchor}"><div class="wrap">
   <div class="sect-head"><h2>{heading}</h2><div class="rule"></div></div>
   <p class="sect-note">{note}</p>
-  <table class="codes"><thead><tr><th>Brand</th><th>Code</th><th>Offer</th><th>Ends</th><th>Confirmed</th></tr></thead><tbody>"""]
+  <table class="codes"><thead><tr><th>Brand</th><th>Code</th><th>Offer</th><th>Ends</th><th>Confirmed</th><th>Shop</th></tr></thead><tbody>"""]
         for r in rows:
-            link = r.get("link")
             reg = r.get("registry_name") or r["merchant"]
+            link = offer_link(r, PARTNERS.get(reg))
             brand = (f'<a href="{merchant_url(reg)}">{r["merchant"]}</a>' if reg in SLUGS
                      else (f'<a href="{link}" rel="sponsored noopener" target="_blank">{r["merchant"]}</a>'
                            if link else r["merchant"]))
@@ -488,7 +488,7 @@ def build_promos() -> str:
                 conf = f'{r["last_confirmed"]} &middot; recheck'
             h.append(f'<tr><td>{brand}</td><td><code>{r["code"]}</code></td>'
                      f'<td>{r.get("title","")}</td><td>{r.get("ends") or "&mdash;"}</td>'
-                     f'<td class="conf">{conf}</td></tr>')
+                     f'<td class="conf">{conf}</td><td>{button(link, "Shop now")}</td></tr>')
         h.append("</tbody></table></div></section>")
         return "".join(h)
 
@@ -599,7 +599,8 @@ def build_promotions_json() -> dict:
             "merchant": name,
             "page": f"{DOMAIN}/promo-codes/{SLUGS[name]}/",
             "network": part.get("network"),
-            "tracked_url": part.get("link") or part.get("url"),
+            "tracked_url": merchant_link(part),
+            "link_status": "tracked" if merchant_link(part) else "missing",
             "last_verified": TODAY,
             "offers": [],
         }
@@ -617,7 +618,8 @@ def build_promotions_json() -> dict:
                 "network": o.get("network"),
                 "exclusive": bool(o.get("personal")),
                 "status": "ACTIVE" if active else "EXPIRED",
-                "link": o.get("link") or part.get("link"),
+                "link": offer_link(o, part),
+                "link_status": "tracked" if offer_link(o, part) else "missing",
             })
         out.append(rec)
     return {
@@ -636,7 +638,13 @@ def main() -> None:
     if DIST.exists():
         shutil.rmtree(DIST)
     DIST.mkdir(parents=True)
-    (DIST / "index.html").write_text((ROOT / "homepage.html").read_text())
+    homepage = (ROOT / "homepage.html").read_text()
+    by_slug = {SLUGS[p["name"]]: p for p in PARTNER_LIST}
+    def featured(m):
+        part = by_slug.get(m.group(1))
+        return f'<div class="featured-code">{m.group(0)}{button(merchant_link(part), "Visit website")}</div>'
+    homepage = re.sub(r'<a class="cbox" href="/promo-codes/([^/]+)/">.*?</a>', featured, homepage)
+    (DIST / "index.html").write_text(homepage)
     shutil.copyfile(ROOT / "site.css", DIST / "site.css")
     shutil.copyfile(ROOT / "theme.css", DIST / "theme.css")
     for key in ORDER:
@@ -720,8 +728,7 @@ def main() -> None:
     total = sum(len(s["items"]) for h in HUBS.values() for s in h["sections"])
     print(f"built {len(ORDER)} hubs, {total} cards, {len(PROMOS)} promo codes -> {DIST}")
     if untracked:
-        print(f"WARNING: {len(untracked)} Awin links have no tracking "
-              f"(set AWIN_AFFID to fix): {', '.join(sorted(set(untracked)))}")
+        print(f"WARNING: {len(untracked)} partner cards have no verified tracked link: {', '.join(sorted(set(untracked)))}")
 
 
 if __name__ == "__main__":

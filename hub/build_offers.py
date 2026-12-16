@@ -11,6 +11,7 @@ with its last known end date so the merchant page can show it under Expired.
 """
 from __future__ import annotations
 
+from affiliate_links import offer_link
 import datetime as dt
 import json
 import os
@@ -135,6 +136,12 @@ def main() -> None:
         if tgt != o["merchant"]:
             o.setdefault("display_merchant", o["merchant"])
             o["merchant"] = tgt
+    registry = {p["name"]: p for p in json.loads((ROOT / "data" / "partners.json").read_text())}
+    for o in history.values():
+        original = o.get("link")
+        resolved = offer_link(o, registry.get(o["merchant"]))
+        o["link"] = resolved or ""
+        o["link_status"] = "offer" if original and original == resolved else ("merchant_fallback" if resolved else "missing")
     offers = sorted(history.values(), key=lambda o: (o["merchant"].lower(), o.get("code") or "~"))
     OUT.write_text(json.dumps(offers, indent=1))
     live = sum(1 for o in offers if o["last_seen"] == TODAY and (not o["ends"] or o["ends"] >= TODAY))

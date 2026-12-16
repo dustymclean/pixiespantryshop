@@ -11,6 +11,7 @@ never change the URL, and create no crawlable query pages.
 """
 from __future__ import annotations
 
+from affiliate_links import merchant_link
 import datetime as dt
 import html
 import json
@@ -153,6 +154,7 @@ def build_index(partners, promos, offers_by_merchant, slugs, personal, hubs=None
 
         out.append({
             "n": name,
+            "u": merchant_link(p),
             "s": slug,
             "c": (p.get("sector") or "").strip(),
             "w": p.get("network", ""),
@@ -335,7 +337,8 @@ SEARCH_JS = """
     return '<a class="r" role="option" href="/promo-codes/'+esc(m.s)+'/" data-m="'+esc(m.n)+'">'+
       '<span class="bn">'+esc(m.n)+badge+st+'</span>'+
       '<span class="of">'+bits+'</span>'+
-      '<span class="go">View Codes &amp; Deals &rarr;</span></a>';
+      '<span class="go">View Codes &amp; Deals &rarr;</span></a>'+
+      '<div class="result-shop">'+(m.u?'<a class="affiliate-shop" href="'+esc(m.u)+'" rel="sponsored nofollow noopener" target="_blank">Visit website ↗</a>':'<span class="affiliate-unavailable">Shopping link unavailable</span>')+'</div>';
   }
 
   function zero(q){
